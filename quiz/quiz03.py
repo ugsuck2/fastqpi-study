@@ -55,3 +55,57 @@ except ValidationError as e :
 
 
 # 문제 4
+
+from typing import Annotated
+
+class Address(BaseModel):
+    city: str
+    zipcode: str = Field(min_length=5, max_length=5) 
+
+class Student(BaseModel):
+    name: str
+    address: Address
+    scores: list[Annotated[int, Field(ge=0,le=100)]] 
+
+student_data = {
+"name": "이순신",
+"address": {"city": "서울", "zipcode": "04524"},
+"scores": [90, 85, 77],
+}
+
+student = Student(**student_data)
+
+print(student.address.city)
+print(sum(student.scores)/len(student.scores))
+
+
+# 문제 5
+
+from pydantic import field_validator
+
+class SignUp(BaseModel):
+    username: str
+
+    @field_validator('username')
+    @classmethod
+    def check_user_name(cls,v:str) ->str:
+        v = v.strip()
+        if ' ' in v:
+            raise ValueError('이름에 공백을 넣을수 없습니다.')
+        return v
+
+    password: str = Field(min_length=8)
+    email: EmailStr
+
+my_sign = SignUp(username=" hong ", password="12345678", email="h@a.com")
+
+print(my_sign.model_dump(exclude='password'))
+schema = SignUp.model_json_schema()
+schema['properties'].pop('password')
+schema['required'].remove('password')
+
+print(schema)
+
+q_sign = SignUp(username="Hong gil", password="12345678", email="h@a.com")
+
+#이름에 공백을 넣을수 없습니다. [type=value_error, input_value='Hong gil', input_type=str]
