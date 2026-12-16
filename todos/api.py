@@ -7,8 +7,20 @@
 # uvicorn api:app --reload
 
 from fastapi import FastAPI
+from todo import todo_router        #todos 폴더기준 실행 -> 동일경로에 todo.py
+
+# api.py : FastAPI 앱 생성 + 경ㅀ별 라우터를 등록하는 시작파일
+
+# todo.py : todo 관련 라우트 파일
+# xxx.py
+# zzz.py
 
 app = FastAPI()
+
+app.include_router(todo_router)  # todo 라우터를 등록
+
+app.include_router(todo_router,prefix="/api",tags=["todo"])
+# 127.0.0.1:8000/api/todo
 
 # list dict
 # db 대용으로 변수로 활용
@@ -21,6 +33,4 @@ todo_list = [
 def welcome() -> dict:
     return {'message':'todo app'}
 
-@app.get('/todo')
-def find_todos() -> dict:
-    return {'todos':todo_list}
+
