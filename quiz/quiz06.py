@@ -31,11 +31,10 @@ def retrieve_todos(done: bool | None = None)->dict:
     return {'todos': [t for t in todo_list if t.done == done]}
 
 @app.get('/todo/{todo_id}')
-def get_todo(todo_id:int,done:bool | None = None)->dict:
+def get_todo(todo_id:int)->dict:
     for todo in todo_list:
         if todo.id == todo_id:   
-            if done is None or todo.done == done:
-                return {"todo":todo}   
+            return {"todo":todo}   
     return {"message":"일치하는 todo가 없습니다."}
 
 @app.patch('/todo/{todo_id}/done')
