@@ -31,7 +31,7 @@ def retrieve_todos() -> dict:
 def get_todo( todo_id: Annotated[int, Path(title="todo 조회시 식별자 id")]) ->dict:
     # todo_id와 같은 id를 가진 todo return
     for todo in todo_list:
-        if todo["id"] == todo_id:   #model 객체 타입인 경우
+        if todo.id == todo_id:   #model 객체 타입인 경우
             return {"todo":todo}    #dict 타입인 경우
     return {"message":"일치하는 todo가 없습니다."}
 
