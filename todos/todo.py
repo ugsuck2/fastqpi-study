@@ -2,21 +2,38 @@
 # todo 라우트 모음
 # APIRouter : 경로를 기능별 파일로 구분해서 등록하기 위한 객체
 
-from fastapi import APIRouter
+from fastapi import APIRouter,Path
 from model import Todo
+from typing import Annotated
 
 todo_router = APIRouter()
 
 # list dict
 # db 대용으로 변수로 활용
 todo_list = [
-    {'id':1,'item':'환경구축'},
-    {'id':2,'item':'todos api 생성'}
+    # {'id':1,'item':'환경구축'},
+    # {'id':2,'item':'todos api 생성'}
+    Todo(id=1,item='환경구축'),
+    Todo(id=2,item='todos api 생성')
 ]
 
+
+# 전체조회 : GET /todo
+# return : todos 전체 목록
 @todo_router.get('/todo')
 def retrieve_todos() -> dict:
     return {'todos':todo_list}
+
+
+# 단건조회 : GET /todo/1
+# 식별자기준으로 조회
+@todo_router.get("/todo/{todo_id}")
+def get_todo( todo_id: Annotated[int, Path(title="todo 조회시 식별자 id")]) ->dict:
+    # todo_id와 같은 id를 가진 todo return
+    for todo in todo_list:
+        if todo["id"] == todo_id:   #model 객체 타입인 경우
+            return {"todo":todo}    #dict 타입인 경우
+    return {"message":"일치하는 todo가 없습니다."}
 
 @todo_router.post("/todo")
 #def add_todo(todo:dict) -> dict:
