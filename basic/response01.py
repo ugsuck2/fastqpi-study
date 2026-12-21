@@ -7,6 +7,7 @@
 # 응답코드 확인 -> 개발자도구 Network
 
 from fastapi import FastAPI,status,Response
+from fastapi.responses import JSONResponse, PlainTextResponse,HTMLResponse,RedirectResponse
 
 app = FastAPI()
 
@@ -50,3 +51,32 @@ def check(item_id:int,response:Response) -> dict:
 
 
 # 4. 응답 클래스 단위로 직접 반환
+@app.get('/json')
+def json_response():
+    return JSONResponse(
+        content={"message":"json response"},
+        status_code=status.HTTP_202_ACCEPTED,
+        headers={"X-Custom":"fastapi"}
+        )
+
+@app.get('/text',response_class=PlainTextResponse)      #content-type : text/plain
+def text():
+    return "그냥 plain text"
+
+@app.get('/html',response_class=HTMLResponse)
+def html():
+    return "<h1> HTML response 활용</h1>"
+
+@app.get('/go')
+def go():
+    return RedirectResponse(url='/items') # 브라우저가 이 응답을 받고  /items 경로로 다시 재 요청 -> 경로이동
+
+
+# 5. 상태 코드 상수들
+print(
+    status.HTTP_200_OK,status.HTTP_201_CREATED,status.HTTP_204_NO_CONTENT,
+    status.HTTP_303_SEE_OTHER, status.HTTP_307_TEMPORARY_REDIRECT,
+    status.HTTP_400_BAD_REQUEST,status.HTTP_401_UNAUTHORIZED,status.HTTP_403_FORBIDDEN,
+    status.HTTP_404_NOT_FOUND,
+    status.HTTP_500_INTERNAL_SERVER_ERROR
+)
