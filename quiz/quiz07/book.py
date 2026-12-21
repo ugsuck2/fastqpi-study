@@ -3,8 +3,9 @@ from model import Book,BookUpdate
 from typing import Annotated
 
 book_router = APIRouter()
+#book_router = APIRouter(prefix="/api",tags=["도서"])
 
-book_list = []
+book_list : list[Book] = []
 
 
 @book_router.post("/books")
