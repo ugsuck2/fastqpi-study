@@ -2,7 +2,7 @@
 # todo 라우트 모음
 # APIRouter : 경로를 기능별 파일로 구분해서 등록하기 위한 객체
 
-from fastapi import APIRouter,Path,status
+from fastapi import APIRouter,Path,status,HTTPException
 from model import Todo,TodoItem,TodoItems,TodoSingleItem,Message
 from typing import Annotated
 
@@ -63,12 +63,22 @@ def get_todo( todo_id: Annotated[int, Path(title="todo 조회시 식별자 id")]
     # 1) raise HTTPException...     -> FastAPI HTTP 응답
     # 2) return JSONResponse (직접만들어서)  -> FastAPI 응답으로 전송
     # 3) 여러 모델을 후보로 등록
-    return {"message":"일치하는 todo가 없습니다."}
+    #return {"message":"일치하는 todo가 없습니다."}
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail="해당 ID 없습니다.")
 
 # 생성 성공 후 응답 -> 상태코드 201 Created
 @todo_router.post("/todo",status_code=status.HTTP_201_CREATED)
 #def add_todo(todo:dict) -> dict:
 def add_todo(todo:Todo) -> dict:   # Todo 객체 기준 검증 in(int) item(str)  <- 요청 HTTP body json포맷
+    
+    # 같은 id 존재시 저장 불가 -> 409 Conflict
+    for t in todo_list:
+        if t.id == todo.id: #아이디 중복
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT,
+                                detail="Todo ID가 중복되어 저장이 불가합니다.")
+    
     todo_list.append(todo)
     return {"message":"todo 저장 성공"}
 
@@ -90,7 +100,11 @@ def update_todo(
             todo.item = todo_data.item
             return {"message":"todo update 성공"}
 
-    return {"message":"없데이트 실패. 존재하지 않는 ID 입니다."}
+    #return {"message":"없데이트 실패. 존재하지 않는 ID 입니다."}
+    raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="해당 ID 없습니다."
+            )
 
 
 # 삭제 (delete)
@@ -107,7 +121,10 @@ def delete_todo(todo_id: int)-> dict:
         if todo.id == todo_id:
             todo_list.remove(todo)
             return {"message":"삭제되었습니다."}
-    return {"message":"삭제 실패. 존재하지 않는 id 입니다."}
+    #return {"message":"삭제 실패. 존재하지 않는 id 입니다."}
+    raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="해당 ID 없습니다.")
 
 
 # 전체삭제
@@ -130,3 +147,12 @@ PUT         /todo/{todo_id} 수정(update) 바디 TodoItem (변경할 item 값)
 DELETE      /todo/{todo_id} 삭제(delete) (id에 일치하는 todo)
 DELETE      /todo           전체삭제(delete)
 '''
+
+
+# 응답 수정
+# 생성 성공  ->  201, 생성시 중복 id -> 409
+# 조회/수정/삭제 id 가 없으면 404
+
+# raise 통해 HTTPException 발생
+# -> FastAPI -> {"detail":"..."} 설정한 상태코드와 함께 응답
+# 함수 내부에서 발생시 바로 응답
