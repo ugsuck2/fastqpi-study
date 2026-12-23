@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        table,td,th {
+            border: 1px solid black;
+            border-collapse: collapse;
+            padding: 5px
+        }
+
+        .pass { color: blue;}
+        .fail {color: red;}
+    </style>
+</head>
+<body>
+    <h1> if 문 (조건문)</h1>
+    {% if login %}
+        <p>{{username}}님 환영합니다. <a href="/">로그아웃</a></p>
+    {% else %}
+        <p>로그인이 필요합니다. <a href="/?login=true">로그인</a></p>
+    {% endif %}
+
+    <h1> for 문 (반복문) </h1>
+
+    <table>
+        <tr>
+            <th>번호</th>
+            <th>이름</th>
+            <th>점수</th>
+            <th>등급</th>
+            <th>결과</th>
+        </tr>
+    
+
+        {% for student in students %}
+        <tr>
+            <td>{{ loop.index }}</td> {# 1부터 숫자 반복 #}
+            <td>{{student.name}}</td>
+            <td>{{student.score}}</td>
+            <td>
+                {% if student.score >= 90 %}
+                    A
+                {% elif student.score >= 80 %}
+                    B
+                {% elif student.score >= 70 %}
+                    C
+                {% elif student.score >= 60 %}
+                    D
+                {% else %}
+                    F
+                {% endif%}
+            </td>
+            <td class="{{ 'pass' if student.score >= 60 else 'fail'}}">
+                {# 한줄출력 if 조건식 #}
+                {{ "합격" if student.score >= 60 else "불합격"}}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <h1> loop 변수 </h1>
+    <div>
+        {% for student in students %}
+            <p>
+                {{student.name}}
+                {{loop.index}}
+                {{loop.index0}}
+                {{loop.first}}
+                {{loop.last}}
+                {% if loop.firt %}
+                    나는 첫번째 요소
+                {% endif %}
+                {% if loop.last %}
+                    나는 마지막요소
+                {% endif %}
+                {{"첫번째" if loop.first}}
+                {{"마지막" if loop.last}}
+                {{loop.revindex}}
+                {{loop.revindex0}} <- 남은갯수
+            </p>
+        {%endfor%}
+    </div>
+
+    <h1> 빈 리스트 처리 for else </h1>
+
+    <div>
+        {% for item in empty_List %}
+            <p>{{item}}</p>
+        {% else %}
+            <p>데이터가 없습니다.</p>
+        {% endfor%}
+    </div>
+    
+    <h1>딕셔너리 반복</h1>
+    <div>
+        {% for key,value in score.items()%}
+            <p>{{key}} {{value}}</p>
+        {% endfor %}
+    </div>
+
+    <div>
+        {% for key in score %}
+            <p>{{key}} {{score[key]}}</p>
+        {% endfor %}
+    </div>
+
+    <div>
+        {% for i in range(1,10) %}
+            <p>{{i}}</p>
+        {% endfor %}
+    </div>
+
+    <h1> 변수 만들기 : set </h1>
+
+    <div>
+        {% set total = students | sum(attribute="score") %}
+        <p>총점 {{ total }}</p>
+        <p>평균 {{ total / (students | length )}}</p>
+
+        {% set total2 = score.values() | sum %}
+        <p>score 총점 {{total2}} </p>
+        <p>평균 {{ total2 / (score | length )}}</p>
+
+        <p>{{ score.values() | max }}</p>
+        <p>{{ score.values() | min }}</p>
+
+    </div>
+</body>
+</html>
