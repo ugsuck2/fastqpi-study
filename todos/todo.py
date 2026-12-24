@@ -2,11 +2,16 @@
 # todo 라우트 모음
 # APIRouter : 경로를 기능별 파일로 구분해서 등록하기 위한 객체
 
-from fastapi import APIRouter,Path,status,HTTPException
+from pathlib import Path as FilePath  # 또는 import pathlib 만 쓰기 -> pathlib.Path
+from fastapi import APIRouter,Path,status,HTTPException,Request, Form
 from model import Todo,TodoItem,TodoItems,TodoSingleItem,Message
 from typing import Annotated
 
+from fastapi.templating import Jinja2Templates
+
 todo_router = APIRouter()
+
+templates = Jinja2Templates(directory=FilePath(__file__).parent / "templates")
 
 # list dict
 # db 대용으로 변수로 활용
@@ -21,8 +26,11 @@ todo_list = [
 # 전체조회 : GET /todo
 # return : todos 전체 목록
 @todo_router.get('/todo',response_model=TodoItems)
-def retrieve_todos() -> dict:                   #응답 모델과 응답 데이터가 다를때
-    return {'todos':todo_list}
+def retrieve_todos(request: Request) -> dict:                   #응답 모델과 응답 데이터가 다를때
+    #return {'todos':todo_list} #기존 todos 의 json 포맷 리턴
+
+    # template 화면으로 연결
+    return templates.TemplateResponse(request,"todo.html",{"todos":todo_list})
 # response_model= Todoitems  반환(응답)하는 데이터를 Todoitems 모양으로 한번 걸러서 응답
 # todo_list에는 Todo 저장상태 Todl(id,item) -> 응답 Todoitems 모양 Todoitem (item) 값만 응답
 
@@ -52,14 +60,16 @@ def retrieve_todos_model() -> TodoItems:        #응답하려는 데이터와 �
 # 식별자기준으로 조회
 #@todo_router.get("/todo/{todo_id}",response_model=Todo, response_model_exclude={"id"})
 #@todo_router.get("/todo/{todo_id}",response_model=Todo)
-@todo_router.get("/todo/{todo_id}",response_model=TodoSingleItem | Message)
-def get_todo( todo_id: Annotated[int, Path(title="todo 조회시 식별자 id")]) ->dict:
+#@todo_router.get("/todo/{todo_id}",response_model=TodoSingleItem | Message)
+@todo_router.get("/todo/{todo_id}")
+def get_todo( request: Request, todo_id: Annotated[int, Path(title="todo 조회시 식별자 id")]) ->dict:
     # todo_id와 같은 id를 가진 todo return
     for todo in todo_list:
         if todo.id == todo_id:   #model 객체 타입인 경우
                                 #dict 타입인 경우
-            return {"todo":todo} 
+            #return {"todo":todo} 
             #return todo  #Todo모양 그대로 return   
+            return templates.TemplateResponse(request,"todo.html",{"todo":todo}) # 화면 연결로 변경
     # 1) raise HTTPException...     -> FastAPI HTTP 응답
     # 2) return JSONResponse (직접만들어서)  -> FastAPI 응답으로 전송
     # 3) 여러 모델을 후보로 등록
@@ -71,16 +81,26 @@ def get_todo( todo_id: Annotated[int, Path(title="todo 조회시 식별자 id")]
 # 생성 성공 후 응답 -> 상태코드 201 Created
 @todo_router.post("/todo",status_code=status.HTTP_201_CREATED)
 #def add_todo(todo:dict) -> dict:
-def add_todo(todo:Todo) -> dict:   # Todo 객체 기준 검증 in(int) item(str)  <- 요청 HTTP body json포맷
+def add_todo(todo: Annotated[Todo, Form()],request: Request) -> dict:   # Todo 객체 기준 검증 in(int) item(str)  <- 요청 HTTP body json포맷
+    
+    # 화면의 form 으로부터 POST /todo 요청  --> Body form 데이터
+    # Form 요청 응답받기 
+
     
     # 같은 id 존재시 저장 불가 -> 409 Conflict
     for t in todo_list:
         if t.id == todo.id: #아이디 중복
             raise HTTPException(status_code=status.HTTP_409_CONFLICT,
                                 detail="Todo ID가 중복되어 저장이 불가합니다.")
+
+    # item 값만 저장된 상태
+    todo.id = len(todo_list) + 1
+    # id 값 세팅
+    
     
     todo_list.append(todo)
-    return {"message":"todo 저장 성공"}
+    #return {"message":"todo 저장 성공"}
+    return templates.TemplateResponse(request,"todo.html",{"todos":todo_list})
 
 # 요청 바디 (HTTP 요청 request header/body)
 # 매개변수 선언 pydantic 모델 타입(BaseModel) -> 요청 바디(JSON) 텍스트를 읽어서 자동반환
