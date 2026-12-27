@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+<body>
+  <h3>전체 : {{total_count}} / 고정 : {{pinned_count}} / 일반 : {{normal_count}} </h3>
+  <h4>
+      <a href="/memo">전체</a> 
+      <a href="/memo?filter=pinned">고정</a>
+      <a href="/memo?filter=normal">일반</a>
+  </h4>
+
+<form method="post" action="/memo">
+    <input name="title" placeholder="제목" required>
+    <input name="content" placeholder="내용" required>
+    <button type="submit">추가</button>
+</form>
+<ul>
+  {% for memo in memos %}
+    <li class="{{'fw-bold' if memo.pinned}}">{{ memo.num }}. {{ memo.title }} : {{ memo.content }}
+      <form method="post" action="/memo/{{ memo.num }}/pinned">
+      <button>{{ "해제" if memo.pinned else "고정" }}</button>
+      </form>
+      <form method="post" action="/memo/{{ memo.num }}/delete">
+        <button>삭제</button>
+      </form>
+    </li>
+  {% else %}
+    <li>메모가 없습니다</li>
+  {% endfor %}
+</ul>
+</body>
+</html>
