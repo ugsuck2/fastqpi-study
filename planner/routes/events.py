@@ -15,7 +15,7 @@ from models.events import Event
 
 event_router = APIRouter()
 
-events = list[Event] = []
+events: list[Event] = []
 
 
 #response_model 지정
