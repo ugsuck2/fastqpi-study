@@ -1,8 +1,7 @@
 
 
-
-from pydantic import BaseModel,EmailStr
-from models.events import Event  # 외부 파일에서 모델 import
+from pydantic import BaseModel, EmailStr
+from models.events import Event     #외부 파일에서 모델 import
 
 
 # 회원가입에 사용
