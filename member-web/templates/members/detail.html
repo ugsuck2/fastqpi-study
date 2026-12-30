@@ -1,0 +1,5 @@
+<a href="/members" class="btn btn-secondary">목록으로</a>
+<a href="/members/{{ member.id }}/edit" class="btn btn-primary">수정</a>
+<form method="POST" action="/members/{{ member.id }}/delete" style="display:inline">
+    <button type="submit" class="btn btn-danger">삭제</button>
+</form>

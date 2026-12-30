@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}{{ '회원 수정' if member else '회원 추가' }}{% endblock %}
+
+{% block content %}
+<h2>{{ '회원 수정' if member else '회원 추가' }}</h2>
+<form method="POST" action="{{ '/members/' ~ member.id ~ '/edit' if member else '/members/new' }}">
+    <label>이름</label>
+    <input type="text" name="name" class="form-control" required value="{{ member.name if member else '' }}">
+    <label>이메일</label>
+    <input type="email" name="email" class="form-control" required value="{{ member.email if member else '' }}">
+    <label>전화번호</label>
+    <input type="text" name="phone" class="form-control" value="{{ member.phone if member and member.phone else '' }}">
+    <button type="submit" class="btn btn-primary">저장</button>
+    <a href="{{ '/members/' ~ member.id if member else '/members' }}" class="btn btn-secondary">취소</a>
+</form>
+{% endblock %}
