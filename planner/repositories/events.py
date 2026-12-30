@@ -3,7 +3,7 @@ import json
 from sqlmodel import Session, text
 from models.events import Event, EventCreate
 
-EVENT_COLUMNS = " id, title, image, description, tags, location "
+EVENT_COLUMNS = " id, title, image, description, tags, location, creator_id "
 # 수정할수 있는 컬럼
 UPDATABLE_COLUMNS =  ( "title", "image", "description", "tags", "location" )
 
@@ -15,6 +15,13 @@ def to_json(tags: list[str]) -> str:
 # event 전체조회
 def get_events(session:Session) -> list[Event]:
     rows = session.exec(text(f'SELECT {EVENT_COLUMNS} FROM event ORDER BY id ')).mappings().all()
+    result = [Event.model_validate(row) for row in rows]
+    return result
+
+# 사용자 id 기반으로 보유한 이벤트 목록 조회
+def get_events_by_creator(session:Session, creator_id: int) -> list[Event]:
+    rows = session.exec(text(f'SELECT {EVENT_COLUMNS} FROM event WHERE creator_id = :creator_id ORDER BY id '),
+                        params={"creator_id":creator_id}).mappings().all()
     result = [Event.model_validate(row) for row in rows]
     return result
 

@@ -13,7 +13,12 @@ def get_user_by_email(session: Session, email:str) -> User | None:
     
     return User.model_validate(row) if row else None
 
+def get_user(session:Session, user_id:int) -> User | None:
 
+    row = session.exec(text( f" select {USER_COLUMNS} from users where id = :user_id"),
+                    params={"user_id":user_id}).mappings().first()
+
+    return User.model_validate(row) if row else None
 
 
 #def create_user(session:Session, user:UserCreate):

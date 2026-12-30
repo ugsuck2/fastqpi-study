@@ -5,6 +5,8 @@ from database.connection import get_session
 from typing import Annotated
 from sqlmodel import Session
 from repositories import users as user_repository
+from repositories import events as event_repository
+from models.events import Event
 
 user_router = APIRouter()
 
@@ -44,3 +46,13 @@ def signin_user(user: UserSignIn,  session: SessionDep ) -> dict:
                                     detail="잘못된 로그인 정보입니다.")
 
     return {"message":"로그인 성공"}
+
+
+@user_router.get('/{user_id}/events')
+def get_user_events(session: SessionDep, user_id: int) -> list[Event]:
+
+    if user_repository.get_user(session,user_id):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
+                                            detail="존재하지 않는 사용자입니다.")
+    event_list = event_repository.get_events_by_creator(session,user_id)
+    return event_list
