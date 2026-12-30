@@ -42,3 +42,10 @@ class UserSignIn(BaseModel):
         }
     }
 
+class UserOut(BaseModel):
+    id: int
+    email: str
+
+class UserStat(BaseModel):
+    email: str
+    count: int

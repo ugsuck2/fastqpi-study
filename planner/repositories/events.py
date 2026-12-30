@@ -18,6 +18,16 @@ def get_events(session:Session) -> list[Event]:
     result = [Event.model_validate(row) for row in rows]
     return result
 
+def get_events(session: Session, location: str | None, skip: int, limit: int) -> list[Event]:
+    sql = f"SELECT {EVENT_COLUMNS} FROM event"
+    params = {"skip" :skip ,"limit" :limit}
+    if location is not None:
+        sql += " WHERE location = :location"
+        params = {"skip" :skip ,"limit" :limit,"location":location}
+    sql += " ORDER BY id OFFSET :skip LIMIT :limit"
+    rows = session.exec(text(sql), params=params).mappings().all()
+    return [Event.model_validate(row) for row in rows]
+
 # 사용자 id 기반으로 보유한 이벤트 목록 조회
 def get_events_by_creator(session:Session, creator_id: int) -> list[Event]:
     rows = session.exec(text(f'SELECT {EVENT_COLUMNS} FROM event WHERE creator_id = :creator_id ORDER BY id '),
@@ -32,6 +42,12 @@ def get_event(session:Session, event_id:int) -> Event | None:
     
     result = Event.model_validate(row) if row else None
     return result
+
+# event 키워드 조회
+def search_events(session: Session, keyword: str) -> list[Event]:
+    rows = session.exec(text(f"SELECT {EVENT_COLUMNS} FROM event WHERE title like :keyword ORDER BY id"),
+                        params={"keyword": f"%{keyword}%"}).mappings().all()
+    return [Event.model_validate(row) for row in rows]
 
 # event 생성
 

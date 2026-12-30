@@ -1,6 +1,6 @@
 
 from fastapi import APIRouter, HTTPException, status, Depends
-from models.users import User,UserSignIn,UserCreate
+from models.users import User,UserSignIn,UserCreate,UserOut,UserStat
 from database.connection import get_session
 from typing import Annotated
 from sqlmodel import Session
@@ -13,6 +13,10 @@ user_router = APIRouter()
 # user_router = APIRouter(prefix="/user",tags=["User"])
 
 SessionDep = Annotated[Session, Depends(get_session)]
+
+@user_router.get("/")
+def get_users(session: SessionDep) -> list[UserOut]:
+    return user_repository.get_users(session)
 
 @user_router.post('/signup', status_code=status.HTTP_201_CREATED)
 def signup_new_user(data: UserCreate, session: SessionDep) -> dict:
@@ -46,6 +50,11 @@ def signin_user(user: UserSignIn,  session: SessionDep ) -> dict:
                                     detail="잘못된 로그인 정보입니다.")
 
     return {"message":"로그인 성공"}
+
+
+@user_router.get("/stats")
+def user_stats(session: SessionDep) -> list[UserStat]:
+    return user_repository.get_user_stats(session)
 
 
 @user_router.get('/{user_id}/events')

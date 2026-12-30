@@ -8,7 +8,7 @@ DELETE /event/      전체삭제
 '''
 
 
-from fastapi import APIRouter, HTTPException, status, Depends
+from fastapi import APIRouter, HTTPException, status, Depends,Query
 from models.events import Event, EventCreate, EventUpdate
 from sqlmodel import Session
 from database.connection import get_session
@@ -26,10 +26,18 @@ SessionDep = Annotated[Session, Depends(get_session)]
 # -> 응답 타입 list[Event]  모델로 응답시 fastapi 가 json 포맷 변환해서 반환
 @event_router.get("/")
 #def get_all_events(session: Annotated[Session, Depends(get_session)]) -> list[Event]:
-def get_all_events(session: SessionDep) -> list[Event]:
+def get_all_events(session: SessionDep,
+                    location: str | None = None,
+                    skip: int = 0,
+                    limit: int = Query(default=10,ge=1,le=100)) -> list[Event]:
     #result = event_repository.get_events(session)
     #return result
-    return event_repository.get_events(session)
+    return event_repository.get_events(session,location,skip,limit)
+
+#제목 검색
+@event_router.get("/search")
+def search_events(session: SessionDep, keyword: str) -> list[Event]:
+    return event_repository.search_events(session, keyword)
 
 # prefix="/event"
 @event_router.get("/{id}")
