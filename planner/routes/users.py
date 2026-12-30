@@ -36,7 +36,7 @@ def signup_new_user(data: UserCreate, session: SessionDep) -> dict:
 
 
 @user_router.post("/signin")
-def signin_user(user: UserSignIn,  session: SessionDep ) -> dict:
+def signin_user(user: UserSignIn,  session: SessionDep, data:UserCreate) -> dict:
     # 이메일 존재여부
     user_exist = user_repository.get_user_by_email(session, data.email)
     if user_exist is None:
