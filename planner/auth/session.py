@@ -44,3 +44,17 @@ def get_login_user(request: Request,
         request.session.clear()
 
     return user
+
+LoginUserDep = Annotated[User | None, Depends(get_login_user)]
+
+class LoginRequiredError(Exception):
+    def __init__(self, url: str):
+        self.url = url
+
+def login_required(request: Request, user: LoginUserDep) -> User:
+    if user is None:
+        raise LoginRequiredError(request.url.path)
+
+    return user
+
+RequiredUserDep = Annotated[User,Depends(login_required)]

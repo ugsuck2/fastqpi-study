@@ -10,7 +10,7 @@ from models.events import Event
 from fastapi.responses import RedirectResponse
 
 from auth.hash_password import HashPassword
-from auth.session import login_user,logout_user,get_login_user
+from auth.session import login_user,logout_user,get_login_user,LoginUserDep,RequiredUserDep
 
 from routes.templating import templates
 
@@ -141,7 +141,8 @@ def user_stats(session: SessionDep) -> list[UserStat]:
     return user_repository.get_user_stats(session)
 
 @user_router.get('/mypage')
-def mypage(request: Request, session:SessionDep):
+#def mypage(request: Request, session:SessionDep, user:LoginUserDep):  # user 정보를 획득하는 단계 까지만
+def mypage(request: Request, session:SessionDep, user:RequiredUserDep):
     # print(request.session["email"])
     # print(request.session["user_id"])
 
@@ -151,9 +152,12 @@ def mypage(request: Request, session:SessionDep):
 
     # user = user_repository.get_user(session,request.session["user_id"])
 
-    user = get_login_user(request, session)
-    if user is None:
-        return redirect("/user/login")
+
+    #RequiredUserDep 내부에서 user찾기, 없으면 raise Exception 처리가 포함되어있어서...
+
+    # user = get_login_user(request, session)
+    # if user is None:
+    #     return redirect("/user/login")
 
     events = event_repository.get_events_by_creator(session,request.session["user_id"])
 

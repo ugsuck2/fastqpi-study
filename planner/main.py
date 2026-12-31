@@ -1,6 +1,6 @@
 import uvicorn
 
-from fastapi import FastAPI
+from fastapi import FastAPI,Request,status
 from fastapi.responses import RedirectResponse
 
 from routes.users import user_router
@@ -10,6 +10,8 @@ from routes.events import event_router
 from starlette.middleware.sessions import SessionMiddleware
 
 from database.connection import settings
+
+from auth.session import LoginRequiredError
 
 app = FastAPI()
 
@@ -34,6 +36,7 @@ def home():
     return RedirectResponse(url='/event/')
 
 
+
 # python main.py
 # python 으로 main.py 파일을 직접 실행 했을때
 if __name__ == "__main__":
@@ -41,3 +44,9 @@ if __name__ == "__main__":
 
 # uvicorn main:app --reload     서버실행 명령어
 
+
+# 로그인 필요한 화면인데 LoginRequiredError 발생시, 처리 담당 등록
+@app.exception_handler(LoginRequiredError)
+def login_required_error_handle(request: Request, ex:LoginRequiredError):
+    print("LoginRequiredError exception_handler")
+    return RedirectResponse(url="/user/login", status_code=status.HTTP_303_SEE_OTHER)
