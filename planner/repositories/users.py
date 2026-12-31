@@ -24,7 +24,7 @@ def get_user(session:Session, user_id:int) -> User | None:
 #def create_user(session:Session, user:UserCreate):
 def create_user(session:Session, email: str, password: str) -> User:
     row = session.exec(text(f"insert into users (email,password) values (:email, :password) returning {USER_COLUMNS}"),
-                params={"email":email,"password":password}).mappings().first
+                params={"email":email,"password":password}).mappings().first()
     session.commit()
     user = User.model_validate(row)
     return user

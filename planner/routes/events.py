@@ -64,7 +64,7 @@ def create_event(event: EventCreate, session: SessionDep) -> dict:
 
 
 @event_router.delete("/{id}")
-def delete_event(id: int,session: Session) -> dict:
+def delete_event(id: int,session: SessionDep) -> dict:
 
     result = event_repository.delete_event(session, id)
     if result:
@@ -74,7 +74,7 @@ def delete_event(id: int,session: Session) -> dict:
                             detail="이벤트가 존재하지 않습니다")
     
 @event_router.delete("/")
-def delete_all_events(session: Session) -> dict:
+def delete_all_events(session: SessionDep) -> dict:
     rowcount = event_repository.delete_all_event(session)
     return {"message":"이벤트 전체 삭제 성공","삭제된 갯수":rowcount}
 
